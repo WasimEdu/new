@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Portfolio | The Core Developer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-space: #0a0a0f;
+            --nebula-dark: #12121a;
+            --cyan-glow: #00ffff;
+            --magenta-glow: #ff00ff;
+            --star-white: #ffffff;
+            --planet-blue: #4a90d9;
+            --planet-purple: #9b59b6;
+            --planet-green: #2ecc71;
+            --planet-orange: #e67e22;
+            --planet-red: #e74c3c;
+            --planet-cyan: #1abc9c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--deep-space);
+            color: var(--star-white);
+            overflow: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Starfield Background */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: var(--star-white);
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Main Container */
+        .cosmos-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        /* The Sun - Hero Section */
+        .sun {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffd700, #ff8c00, #ff4500);
+            box-shadow: 
+                0 0 60px rgba(255, 140, 0, 0.8),
+                0 0 100px rgba(255, 69, 0, 0.6),
+                0 0 140px rgba(255, 215, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            animation: sunPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(255, 140, 0, 0.8), 0 0 100px rgba(255, 69, 0, 0.6); }
+            50% { transform: scale(1.05); box-shadow: 0 0 80px rgba(255, 140, 0, 1), 0 0 120px rgba(255, 69, 0, 0.8); }
+        }
+
+        .sun h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .sun .title {
+            font-size: 0.9rem;
+            color: var(--cyan-glow);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .sun .tagline {
+            font-size: 0.7rem;
+            color: var(--magenta-glow);
+            margin-top: 8px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px var(--magenta-glow);
+        }
+
+        /* Orbital Paths */
+        .orbit {
+            position: absolute;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .orbit-1 {
+            width: 350px;
+            height: 350px;
+            animation: rotate 60s linear infinite;
+        }
+
+        .orbit-2 {
+            width: 550px;
+            height: 550px;
+            animation: rotate 80s linear infinite;
+        }
+
+        .orbit-3 {
+            width: 750px;
+            height: 750px;
+            animation: rotate 100s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Planets (Skills) */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-align: center;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .planet:hover {
+            transform: scale(1.3);
+            z-index: 100;
+        }
+
+        .planet.paused {
+            animation-play-state: paused !important;
+        }
+
+        .planet-info {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(18, 18, 26, 0.95);
+            border: 1px solid var(--cyan-glow);
+            border-radius: 8px;
+            padding: 10px 15px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .planet:hover .planet-info {
+            opacity: 1;
+            visibility: visible;
+            bottom: -50px;
+        }
+
+        /* Planet Sizes & Colors */
+        .planet-js {
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle at 30% 30%, #f7df1e, #b8860b);
+            box-shadow: 0 0 20px rgba(247, 223, 30, 0.6);
+        }
+
+        .planet-react {
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle at 30% 30%, #61dafb, #0077b5);
+            box-shadow: 0 0 20px rgba(97, 218, 251, 0.6);
+        }
+
+        .planet-node {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #68a063, #2d5016);
+            box-shadow: 0 0 20px rgba(104, 160, 99, 0.6);
+        }
+
+        .planet-python {
+            width: 68px;
+            height: 68px;
+            background: radial-gradient(circle at 30% 30%, #3776ab, #1e4a6e);
+            box-shadow: 0 0 20px rgba(55, 118, 171, 0.6);
+        }
+
+        .planet-db {
+            width: 55px;
+            height: 55px;
+            background: radial-gradient(circle at 30% 30%, #00758f, #004455);
+            box-shadow: 0 0 20px rgba(0, 117, 143, 0.6);
+        }
+
+        .planet-cloud {
+            width: 62px;
+            height: 62px;
+            background: radial-gradient(circle at 30% 30%, #ff9900, #cc7a00);
+            box-shadow: 0 0 20px rgba(255, 153, 0, 0.6);
+        }
+
+        .planet-git {
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle at 30% 30%, #f05032, #993320);
+            box-shadow: 0 0 20px rgba(240, 80, 50, 0.6);
+        }
+
+        .planet-ui {
+            width: 58px;
+            height: 58px;
+            background: radial-gradient(circle at 30% 30%, #ff00ff, #990099);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.6);
+        }
+
+        /* Moons (Projects) */
+        .moon-orbit {
+            position: absolute;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+        }
+
+        .moon {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #silver, #666);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+        }
+
+        .moon:hover {
+            transform: scale(1.5);
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        .moon::after {
+            content: attr(data-project);
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--magenta-glow);
+        }
+
+        .moon:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Navigation */
+        .nav-ring {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 2px solid var(--cyan-glow);
+            color: var(--cyan-glow);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan-glow);
+            color: var(--deep-space);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+
+        .nav-btn.active {
+            background: var(--magenta-glow);
+            border-color: var(--magenta-glow);
+            color: var(--star-white);
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.8);
+        }
+
+        /* Sections */
+        .section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .section.active {
+            display: flex;
+        }
+
+        /* Star Map (Experience) */
+        .star-map {
+            position: relative;
+            width: 80%;
+            max-width: 1000px;
+            height: 70vh;
+        }
+
+        .constellation-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan-glow), var(--magenta-glow));
+            transform-origin: left center;
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .star-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--star-white), #666);
+            box-shadow: 0 0 30px var(--cyan-glow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .star-node:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 50px var(--magenta-glow);
+        }
+
+        .star-node::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--cyan-glow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.5; }
+        }
+
+        .star-node-content {
+            position: absolute;
+            left: 80px;
+            background: rgba(18, 18, 26, 0.95);
+            border: 1px solid var(--magenta-glow);
+            border-radius: 10px;
+            padding: 15px 20px;
+            width: 300px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+        }
+
+        .star-node:hover .star-node-content {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .star-node-content h3 {
+            color: var(--cyan-glow);
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .star-node-content .date {
+            color: var(--magenta-glow);
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .star-node-content p {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #ccc;
+        }
+
+        /* Contact Section - Signal Transmission */
+        .signal-container {
+            text-align: center;
+            position: relative;
+        }
+
+        .radar {
+            width: 300px;
+            height: 300px;
+            border: 2px solid var(--cyan-glow);
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 40px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3), inset 0 0 50px rgba(0, 255, 255, 0.1);
+        }
+
+        .radar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan-glow));
+            transform-origin: left center;
+            animation: radarSpin 3s linear infinite;
+        }
+
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .radar-ring:nth-child(1) { width: 33%; height: 33%; }
+        .radar-ring:nth-child(2) { width: 66%; height: 66%; }
+
+        .signal-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .signal-form h2 {
+            color: var(--cyan-glow);
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(18, 18, 26, 0.8);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            color: var(--star-white);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-group label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: var(--deep-space);
+            padding: 0 10px;
+            color: var(--magenta-glow);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--cyan-glow), var(--magenta-glow));
+            border: none;
+            color: var(--star-white);
+            padding: 15px 50px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            margin-top: 10px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.8);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Project Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .project-modal {
+            background: linear-gradient(135deg, rgba(18, 18, 26, 0.98), rgba(10, 10, 15, 0.98));
+            border: 2px solid var(--cyan-glow);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 255, 255, 0.4);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: 2px solid var(--magenta-glow);
+            color: var(--magenta-glow);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: var(--magenta-glow);
+            color: var(--star-white);
+            box-shadow: 0 0 20px var(--magenta-glow);
+        }
+
+        .project-modal h2 {
+            color: var(--cyan-glow);
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .project-modal .tech-stack {
+            color: var(--magenta-glow);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .project-modal p {
+            line-height: 1.8;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .project-modal ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .project-modal li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #ddd;
+        }
+
+        .project-modal li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--cyan-glow);
+        }
+
+        .project-links {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .project-link {
+            padding: 10px 25px;
+            border: 2px solid var(--cyan-glow);
+            color: var(--cyan-glow);
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .project-link:hover {
+            background: var(--cyan-glow);
+            color: var(--deep-space);
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        /* Close button for sections */
+        .close-section {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: transparent;
+            border: 2px solid var(--magenta-glow);
+            color: var(--magenta-glow);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.8rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            z-index: 60;
+        }
+
+        .close-section:hover {
+            background: var(--magenta-glow);
+            color: var(--star-white);
+            box-shadow: 0 0 30px var(--magenta-glow);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sun {
+                width: 150px;
+                height: 150px;
+            }
+
+            .sun h1 {
+                font-size: 1.3rem;
+            }
+
+            .orbit-1 {
+                width: 250px;
+                height: 250px;
+            }
+
+            .orbit-2 {
+                width: 400px;
+                height: 400px;
+            }
+
+            .orbit-3 {
+                width: 550px;
+                height: 550px;
+            }
+
+            .planet {
+                font-size: 0.6rem;
+            }
+
+            .nav-ring {
+                flex-wrap: wrap;
+                justify-content: center;
+                bottom: 10px;
+            }
+
+            .nav-btn {
+                padding: 8px 15px;
+                font-size: 0.75rem;
+            }
+
+            .star-map {
+                width: 95%;
+                height: 80vh;
+            }
+
+            .star-node-content {
+                width: 200px;
+                left: 70px;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--deep-space);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--cyan-glow);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--magenta-glow);
+        }
+    </style>
+</head>
+<body>
+    <!-- Starfield Background -->
+    <div class="starfield" id="starfield"></div>
+
+    <!-- Main Solar System View -->
+    <div class="cosmos-container" id="solarSystem">
+        <!-- The Sun -->
+        <div class="sun">
+            <h1>ALEX CHEN</h1>
+            <div class="title">Full Stack Developer</div>
+            <div class="tagline">✦ The Core Developer ✦</div>
+        </div>
+
+        <!-- Orbit 1 -->
+        <div class="orbit orbit-1" id="orbit1">
+            <div class="planet planet-js" style="transform: rotate(0deg) translate(175px) rotate(0deg);" data-skill="JavaScript/TypeScript">
+                JS/TS
+                <div class="planet-info">Expert • 8+ Years</div>
+            </div>
+            <div class="planet planet-react" style="transform: rotate(120deg) translate(175px) rotate(-120deg);" data-skill="React/Next.js">
+                React
+                <div class="planet-info">Advanced • 5+ Years</div>
+            </div>
+            <div class="planet planet-node" style="transform: rotate(240deg) translate(175px) rotate(-240deg);" data-skill="Node.js">
+                Node
+                <div class="planet-info">Expert • 6+ Years</div>
+            </div>
+        </div>
+
+        <!-- Orbit 2 -->
+        <div class="orbit orbit-2" id="orbit2">
+            <div class="planet planet-python" style="transform: rotate(45deg) translate(275px) rotate(-45deg);" data-skill="Python">
+                Python
+                <div class="planet-info">Advanced • 4+ Years</div>
+            </div>
+            <div class="planet planet-db" style="transform: rotate(165deg) translate(275px) rotate(-165deg);" data-skill="Databases">
+                DB
+                <div class="planet-info">SQL & NoSQL</div>
+            </div>
+            <div class="planet planet-cloud" style="transform: rotate(285deg) translate(275px) rotate(-285deg);" data-skill="Cloud/AWS">
+                Cloud
+                <div class="planet-info">AWS Certified</div>
+            </div>
+        </div>
+
+        <!-- Orbit 3 -->
+        <div class="orbit orbit-3" id="orbit3">
+            <div class="planet planet-git" style="transform: rotate(90deg) translate(375px) rotate(-90deg);" data-skill="Git/DevOps">
+                Git
+                <div class="planet-info">CI/CD Expert</div>
+            </div>
+            <div class="planet planet-ui" style="transform: rotate(270deg) translate(375px) rotate(-270deg);" data-skill="UI/UX">
+                UI/UX
+                <div class="planet-info">Design Systems</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-ring">
+        <button class="nav-btn active" data-section="solar">Solar System</button>
+        <button class="nav-btn" data-section="starmap">Star Map</button>
+        <button class="nav-btn" data-section="contact">Send Signal</button>
+    </div>
+
+    <!-- Star Map Section (Experience) -->
+    <div class="section" id="starMapSection">
+        <button class="close-section" onclick="closeSection('starMapSection')">×</button>
+        <div class="star-map" id="starMap">
+            <!-- Stars will be positioned by JS -->
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="section" id="contactSection">
+        <button class="close-section" onclick="closeSection('contactSection')">×</button>
+        <div class="signal-container">
+            <div class="radar">
+                <div class="radar-ring"></div>
+                <div class="radar-ring"></div>
+            </div>
+            <div class="signal-form">
+                <h2>📡 Transmit Signal</h2>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label>Caller ID</label>
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Frequency</label>
+                        <input type="email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea placeholder="Transmit your message..." required></textarea>
+                    </div>
+                    <button type="submit" class="send-btn">🚀 Send Signal</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div class="modal-overlay" id="projectModal">
+        <div class="project-modal">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <h2 id="modalTitle">Project Title</h2>
+            <div class="tech-stack" id="modalTech">Technologies</div>
+            <p id="modalDescription">Project description goes here...</p>
+            <ul id="modalFeatures"></ul>
+            <div class="project-links">
+                <a href="#" class="project-link" id="modalLive">View Live</a>
+                <a href="#" class="project-link" id="modalCode">Source Code</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate Starfield
+        function createStarfield() {
+            const starfield = document.getElementById('starfield');
+            const numStars = 200;
+
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 3 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                starfield.appendChild(star);
+            }
+        }
+
+        // Experience Data for Star Map
+        const experienceData = [
+            {
+                id: 1,
+                title: 'Senior Developer',
+                company: 'TechCorp Inc.',
+                date: '2021 - Present',
+                description: 'Leading full-stack development initiatives, architecting scalable solutions, and mentoring junior developers.',
+                x: 10,
+                y: 50
+            },
+            {
+                id: 2,
+                title: 'Full Stack Developer',
+                company: 'Innovation Labs',
+                date: '2019 - 2021',
+                description: 'Developed and maintained multiple web applications using React, Node.js, and AWS cloud services.',
+                x: 35,
+                y: 30
+            },
+            {
+                id: 3,
+                title: 'Frontend Developer',
+                company: 'StartUpXYZ',
+                date: '2017 - 2019',
+                description: 'Built responsive user interfaces and implemented modern frontend architectures.',
+                x: 60,
+                y: 60
+            },
+            {
+                id: 4,
+                title: 'Junior Developer',
+                company: 'WebAgency',
+                date: '2016 - 2017',
+                description: 'Started professional journey building websites and learning industry best practices.',
+                x: 80,
+                y: 40
+            },
+            {
+                id: 5,
+                title: 'B.S. Computer Science',
+                company: 'University of Tech',
+                date: '2012 - 2016',
+                description: 'Graduated with honors. Specialized in Software Engineering and Human-Computer Interaction.',
+                x: 90,
+                y: 70
+            }
+        ];
+
+        // Projects Data
+        const projectsData = {
+            'planet-js': [
+                {
+                    title: 'CodeStream IDE',
+                    tech: 'JavaScript • TypeScript • Monaco Editor',
+                    description: 'A browser-based integrated development environment with real-time collaboration features, syntax highlighting for 50+ languages, and integrated terminal.',
+                    features: [
+                        'Real-time collaborative editing with operational transformation',
+                        'Integrated terminal and file explorer',
+                        'Plugin system for extensibility',
+                        'Cloud sync and version control integration'
+                    ],
+                    live: '#',
+                    code: '#'
+                }
+            ],
+            'planet-react': [
+                {
+                    title: 'Nebula Dashboard',
+                    tech: 'React • Next.js • GraphQL • TailwindCSS',
+                    description: 'A comprehensive analytics dashboard with real-time data visualization, customizable widgets, and team collaboration features.',
+                    features: [
+                        'Real-time data updates via WebSocket',
+                        'Drag-and-drop widget customization',
+                        'Dark/Light theme with custom color schemes',
+                        'Export reports in multiple formats'
+                    ],
+                    live: '#',
+                    code: '#'
+                }
+            ],
+            'planet-node': [
+                {
+                    title: 'QuantumAPI',
+                    tech: 'Node.js • Express • Redis • PostgreSQL',
+                    description: 'High-performance RESTful API framework with built-in rate limiting, caching, authentication, and automatic documentation generation.',
+                    features: [
+                        'Sub-millisecond response times',
+                        'Automatic OpenAPI/Swagger documentation',
+                        'Built-in JWT authentication',
+                        'Redis caching layer'
+                    ],
+                    live: '#',
+                    code: '#'
+                }
+            ],
+            'planet-python': [
+                {
+                    title: 'DataFlow ML',
+                    tech: 'Python • TensorFlow • FastAPI • Docker',
+                    description: 'Machine learning pipeline automation tool for data preprocessing, model training, and deployment with monitoring capabilities.',
+                    features: [
+                        'Automated feature engineering',
+                        'Model versioning and A/B testing',
+                        'Real-time inference endpoints',
+                        'Performance monitoring and alerts'
+                    ],
+                    live: '#',
+                    code: '#'
+                }
+            ],
+            'planet-db': [
+                {
+                    title: 'SchemaSync',
+                    tech: 'PostgreSQL • MongoDB • GraphQL',
+                    description: 'Database synchronization and migration tool supporting multiple database types with zero-downtime migrations.',
+                    features: [
+                        'Multi-database support',
+                        'Rollback capabilities',
+                        'Visual schema designer',
+                        'Automated backup system'
+                    ],
+                    live: '#',
+                    code: '#'
+                }
+            ],
+            'planet-cloud': [
+                {
+                    title: 'CloudForge',
+                    tech: 'AWS • Terraform • Kubernetes',
+                    description: 'Infrastructure as Code platform for deploying and managing cloud resources across multiple providers with cost optimization.',
+                    features: [
+                        'Multi-cloud deployment',
+                        'Cost analysis and optimization',
+                        'Compliance checking',
+                        'Auto-scaling configurations'
+                    ],
+                    live: '#',
+                    code: '#'
+                }
+            ]
+        };
+
+        // Initialize Star Map
+        function initStarMap() {
+            const starMap = document.getElementById('starMap');
+            starMap.innerHTML = '';
+
+            experienceData.forEach((exp, index) => {
+                const star = document.createElement('div');
+                star.className = 'star-node';
+                star.style.left = exp.x + '%';
+                star.style.top = exp.y + '%';
+
+                star.innerHTML = `
+                    <div class="star-node-content">
+                        <h3>${exp.title}</h3>
+                        <div class="date">${exp.company} | ${exp.date}</div>
+                        <p>${exp.description}</p>
+                    </div>
+                `;
+
+                starMap.appendChild(star);
+
+                // Draw constellation lines
+                if (index < experienceData.length - 1) {
+                    const nextExp = experienceData[index + 1];
+                    const line = document.createElement('div');
+                    line.className = 'constellation-line';
+
+                    const x1 = exp.x;
+                    const y1 = exp.y;
+                    const x2 = nextExp.x;
+                    const y2 = nextExp.y;
+
+                    const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                    const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+                    line.style.width = length + '%';
+                    line.style.left = x1 + '%';
+                    line.style.top = y1 + '%';
+                    line.style.transform = `rotate(${angle}deg)`;
+
+                    starMap.appendChild(line);
+                }
+            });
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const section = btn.dataset.section;
+
+                if (section === 'solar') {
+                    document.getElementById('solarSystem').style.display = 'flex';
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    resumeOrbits();
+                } else if (section === 'starmap') {
+                    document.getElementById('solarSystem').style.display = 'none';
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    document.getElementById('starMapSection').classList.add('active');
+                    pauseOrbits();
+                } else if (section === 'contact') {
+                    document.getElementById('solarSystem').style.display = 'none';
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    document.getElementById('contactSection').classList.add('active');
+                    pauseOrbits();
+                }
+            });
+        });
+
+        function closeSection(sectionId) {
+            document.getElementById(sectionId).classList.remove('active');
+            document.getElementById('solarSystem').style.display = 'flex';
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-section="solar"]').classList.add('active');
+            resumeOrbits();
+        }
+
+        // Pause/Resume Orbits on Planet Hover
+        function pauseOrbits() {
+            document.querySelectorAll('.orbit').forEach(orbit => {
+                orbit.style.animationPlayState = 'paused';
+            });
+        }
+
+        function resumeOrbits() {
+            document.querySelectorAll('.orbit').forEach(orbit => {
+                orbit.style.animationPlayState = 'running';
+            });
+        }
+
+        document.querySelectorAll('.planet').forEach(planet => {
+            planet.addEventListener('mouseenter', () => {
+                const parentOrbit = planet.closest('.orbit');
+                if (parentOrbit) {
+                    parentOrbit.style.animationPlayState = 'paused';
+                }
+            });
+
+            planet.addEventListener('mouseleave', () => {
+                const parentOrbit = planet.closest('.orbit');
+                if (parentOrbit && !document.getElementById('starMapSection').classList.contains('active') && !document.getElementById('contactSection').classList.contains('active')) {
+                    parentOrbit.style.animationPlayState = 'running';
+                }
+            });
+
+            // Add moons to planets
+            const planetClass = Array.from(planet.classList).find(c => c.startsWith('planet-'));
+            if (projectsData[planetClass]) {
+                const moonOrbit = document.createElement('div');
+                moonOrbit.className = 'moon-orbit';
+                moonOrbit.style.width = (parseInt(getComputedStyle(planet).width) + 80) + 'px';
+                moonOrbit.style.height = (parseInt(getComputedStyle(planet).height) + 80) + 'px';
+                moonOrbit.style.position = 'absolute';
+                moonOrbit.style.pointerEvents = 'none';
+
+                projectsData[planetClass].forEach((project, idx) => {
+                    const moon = document.createElement('div');
+                    moon.className = 'moon';
+                    moon.setAttribute('data-project', project.title);
+                    moon.style.background = `radial-gradient(circle at 30% 30%, ${getRandomColor()}, #444)`;
+
+                    const angle = (idx / projectsData[planetClass].length) * 360;
+                    const radius = parseInt(getComputedStyle(planet).width) / 2 + 40;
+                    const rad = angle * Math.PI / 180;
+                    const x = Math.cos(rad) * radius - 12.5;
+                    const y = Math.sin(rad) * radius - 12.5;
+
+                    moon.style.transform = `translate(${x}px, ${y}px)`;
+
+                    moon.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openProjectModal(project);
+                    });
+
+                    moonOrbit.appendChild(moon);
+                });
+
+                planet.appendChild(moonOrbit);
+            }
+        });
+
+        function getRandomColor() {
+            const colors = ['#00ffff', '#ff00ff', '#ffff00', '#00ff00', '#ff6600'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Project Modal
+        function openProjectModal(project) {
+            document.getElementById('modalTitle').textContent = project.title;
+            document.getElementById('modalTech').textContent = project.tech;
+            document.getElementById('modalDescription').textContent = project.description;
+
+            const featuresList = document.getElementById('modalFeatures');
+            featuresList.innerHTML = '';
+            project.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+
+            document.getElementById('modalLive').href = project.live;
+            document.getElementById('modalCode').href = project.code;
+
+            document.getElementById('projectModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('projectModal').classList.remove('active');
+        }
+
+        // Close modal on overlay click
+        document.getElementById('projectModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('projectModal')) {
+                closeModal();
+            }
+        });
+
+        // Contact Form
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.querySelector('.send-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '📡 Transmitting...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.textContent = '✅ Signal Received!';
+                btn.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                    document.getElementById('contactForm').reset();
+                }, 2000);
+            }, 1500);
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                document.querySelectorAll('.section.active').forEach(section => {
+                    closeSection(section.id);
+                });
+            }
+        });
+
+        // Initialize
+        createStarfield();
+        initStarMap();
+
+        // Add subtle parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+
+            document.getElementById('solarSystem').style.transform = `translate(${mouseX * 20}px, ${mouseY * 20}px)`;
+        });
+    </script>
+</body>
+</html>
